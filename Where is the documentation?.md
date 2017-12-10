@@ -44,10 +44,9 @@ error.
 
 `throw` behavior is enabled by default on the root shell.
 
-It only makes sense to call `BlastoiseShell::throw` on
-shells that have `throw` behavior disabled (usually due
-to piping from another shell with `throw` behavior
-disabled).
+It only makes sense to call `#throw` on shells that have
+`throw` behavior disabled (usually due to piping from
+another shell with `throw` behavior disabled).
 
 # #exec(cmd, ...args)
 
@@ -87,8 +86,7 @@ passed exactly to the subprocess as an individual
 argument.
 
 The subprocess is NOT immediately started. They are lazily
-started only when `BlastoiseShell::then` or
-`BlastoiseShell::catch` is called.
+started only when `#then` or `#catch` is called.
 
 # #pipeTo(dest, ...args)
 
