@@ -1,7 +1,6 @@
-# Exports
+# require('blastoise-shell')
 
-`require('blastoise-shell')` returns a single
-`BlastoiseShell`: The root shell.
+Returns a single `BlastoiseShell`: The root shell.
 
 The root shell is a null shell (i.e. its command is null),
 but it can be piped from to create new shells. The only
