@@ -32,7 +32,8 @@ termination signal name (e.g. `SIGTERM`).
 Example:
 
 ```js
-await sh.noThrow.missingCommand(); // Returns "ENOENT".
+// Returns "ENOENT".
+await sh.noThrow.missingCommand();
 ```
 
 # #throw
