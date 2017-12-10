@@ -7,6 +7,11 @@ The root shell is a null shell (i.e. its command is null),
 but it can be piped from to create new shells. The only
 way to create new shells is to pipe from the root shell.
 
+All operations are fully asynchronous. Where the
+documentation says "return," it means the returned promise
+is resolved to a value. Where it says "throw," it means the
+returned promise is rejected with an error.
+
 # BlastoiseShell::noThrow
 
 Returns a new instance of `BlastoiseShell`, piping from this
@@ -18,12 +23,12 @@ subprocess exits with a non-zero exit code, if a subprocess
 is terminated by a signal, or if there's a pipe error.
 
 Instead, the shell returns the error code (e.g.: `EACCES`),
-the non-zero subprocess exit code (e.g. 255), or the
+the non-zero subprocess exit code (e.g. `255`), or the
 termination signal name (e.g. `SIGTERM`).
 
 `throw` behavior is inheritted by piping.
 
-`throw` behavior enabled by default on the root shell.
+`throw` behavior is enabled by default on the root shell.
 
 # BlastoiseShell::throw
 
@@ -86,6 +91,39 @@ The subprocess is NOT immediately started. They are lazily
 started only when `BlastoiseShell::then` or
 `BlastoiseShell::catch` is called.
 
+# BlastoiseShell::map(fn)
+
+_Note: Throws an error if this shell instance's subprocess
+is already started, regardless of `throw` behavior._
+
+Pipes each line of this shell instance's subprocess'
+standard output to a function `fn`. The function is invoked
+once for each line.
+
+Returns a new `BlastoiseShell` whose standard output
+contains the mapped lines. Lines mapped to `null` or 
+undefined` are omitted.
+
+# BlastoiseShell::forEach(fn)
+
+_Note: Throws an error if this shell instance's subprocess
+is already started, regardless of `throw` behavior._
+
+Pipes each line of this shell instance's subprocess'
+standard output to a function `fn`. The function is invoked
+once for each line.
+
+Returns when all lines have been processed by `fn`. Lines
+are considered processed once all `fn` invocations are
+finished, including async invocations.
+
+May fail with errors: `EPIPE`, etc.
+
+May also fail in case of errors in piped from shells.
+
+If `throw` behavior is enabled, errors are thrown.
+Otherwise, error codes are returned.
+
 # BlastoiseShell::appendTo(path)
 
 _Note: Throws an error if this shell instance's subprocess
@@ -95,7 +133,11 @@ Pipes this shell instance's subprocess' standard output to
 the file located under `path`. The file is appended to, not
 overwritten.
 
+Returns once all contents have been written to the file.
+
 May fail with errors: `EACCES`, `EISDIR`, etc.
+
+May also fail in case of errors in piped from shells.
 
 If `throw` behavior is enabled, errors are thrown.
 Otherwise, error codes are returned.
@@ -109,7 +151,77 @@ Pipes this shell instance's subprocess' standard output to
 the file located under `path`. The file is truncated and
 overwritten.
 
+Returns once all contents have been written to the file.
+
 May fail with errors: `EACCES`, `EISDIR`, etc.
+
+May also fail in case of errors in piped from shells.
 
 If `throw` behavior is enabled, errors are thrown.
 Otherwise, error codes are returned.
+
+# BlastoiseShell::toString()
+
+_Note: Throws an error if this shell instance's subprocess
+is already started, regardless of `throw` behavior._
+
+Pipes this shell instance's subprocess' standard output to
+a string, and returns the string.
+
+May fail with errors: `EPIPE`, etc.
+
+May also fail in case of errors in piped from shells.
+
+If `throw` behavior is enabled, errors are thrown.
+Otherwise, error codes are returned.
+
+# BlastoiseShell::lines
+
+_Note: Throws an error if this shell instance's subprocess
+is already started, regardless of `throw` behavior._
+
+Pipes each line of this shell instance's subprocess'
+standard output to an array of lines, and returns the array.
+
+May fail with errors: `EPIPE`, etc.
+
+May also fail in case of errors in piped from shells.
+
+If `throw` behavior is enabled, errors are thrown.
+Otherwise, error codes are returned.
+
+# BlastoiseShell::err
+
+Returns a new `BlastoiseShell`, piping from this instance's
+standard error stream.
+
+# BlastoiseShell::withErr
+
+Returns a new `BlastoiseShell`, piping from this instance's
+standard output and standard error streams.
+
+# BlastoiseShell::then(successCallback, errorCallback)
+
+Starts all piped subprocesses and calls `successCallback`
+with this instance's subprocess' exit code.
+
+May fail if the exit code is non-zero or if the subprocess
+is terminated by a signal.
+
+May also fail in case of errors in piped from shells.
+
+If `throw` behavior is enabled, errors are passed to
+`errorCallback`.  Otherwise, non-zero exit codes and error
+codes are passed to `successCallback`.
+
+# BlastoiseShell::catch(callback)
+
+Starts all piped subprocesses and calls `callback` in case
+of errors: non-zero exit codes, error codes, or termination
+signals.
+
+May also call `callback` in case of errors in piped from
+shells.
+
+If `throw` behavior is disabled, this function never
+returns.
