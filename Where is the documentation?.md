@@ -1,4 +1,4 @@
-# require('blastoise-shell')
+# require("blastoise-shell")
 
 Returns a single `BlastoiseShell`: The root shell.
 
@@ -90,10 +90,44 @@ The subprocess is NOT immediately started. They are lazily
 started only when `BlastoiseShell::then` or
 `BlastoiseShell::catch` is called.
 
-# #map(fn)
+# #pipeTo(dest, ...args)
 
 _Note: Throws an error if this shell instance's subprocess
 is already started, regardless of `throw` behavior._
+
+Pipes this shell instance's subprocess' standard output to
+`dest`, where `dest` is a string, a function, or another
+`BlastoiseShell`.
+
+If `dest` is a string, this function is equivalent to
+`#exec(dest, ...args)`.
+
+If `dest` is a function, this function calls
+`dest(this, ...args)`, returning its return value.
+
+If `dest` is a `BlastoiseShell`, this function is
+equivalent to `#pipeToShell(dest, ...args)`.
+
+# #pipeToShell(shell)
+
+_Note: Throws an error if this shell instance's subprocess
+is already started, regardless of `throw` behavior. Also
+throws an error if `shell`'s subprocess is already started._
+
+Pipes this shell instance's subprocess' standard output to
+`dest`, where `dest` is a string, a function, or another
+`BlastoiseShell`.
+
+If `dest` is a string, this function is equivalent to
+`#exec(dest, ...args)`.
+
+If `dest` is a function, this function calls
+`dest(this, ...args)`, returning its return value.
+
+If `dest` is a `BlastoiseShell`, this function is
+equivalent to `#pipeToShell(dest, ...args)`.
+
+# #map(fn)
 
 Pipes each line of this shell instance's subprocess'
 standard output to a function `fn`. The function is invoked
@@ -224,3 +258,7 @@ shells.
 
 If `throw` behavior is disabled, this function never
 returns.
+
+# #someCommandName(...args)
+
+Syntatic sugar for `#exec(someCommandName, ...args)`.
