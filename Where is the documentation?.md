@@ -369,9 +369,9 @@ is terminated by a signal.
 
 May also fail in case of errors in piped from shells.
 
-If `throw` behavior is enabled, errors are passed to
-`errorCallback`.  Otherwise, non-zero exit codes and error
-codes are passed to `successCallback`.
+If `throw` behavior is enabled, non-zero exit codes and
+errors are passed to `errorCallback`.  Otherwise, they're
+passed to `successCallback`.
 
 Example:
 
@@ -391,7 +391,7 @@ May also call `callback` in case of errors in piped from
 shells.
 
 If `throw` behavior is disabled, this function never
-returns.
+calls `callback`.
 
 Example:
 
