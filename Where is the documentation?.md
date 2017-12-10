@@ -33,7 +33,7 @@ Example:
 
 ```js
 // Returns "ENOENT".
-await sh.noThrow.exec('missing-command');
+await sh.noThrow.missingCommand();
 ```
 
 # #throw
@@ -60,9 +60,7 @@ Example:
 ```js
 // Returns "ENOENT" due to missing command after throw
 // property.
-await sh
-  .noThrow.exec('echo', 'hello')
-  .throw.exec('missing-command');
+await sh.noThrow.echo('hello').throw.missingCommand();
 ```
 
 # #exec(cmd, ...args)
@@ -109,25 +107,25 @@ Examples:
 
 ```js
 // echo "Hello, world."
-await sh.exec('echo', `Hello, world.`);
+await sh.echo(`Hello, world.`);
 
 // rm -rf example
-await sh.exec('rm', '-rf', 'example');
+await sh.rm('-rf', 'example');
 
 // git add -p
-await sh.exec('git', 'add', { p: true });
+await sh.git('add', { p: true });
 
 // git add
-await sh.exec('git', 'add', { p: false });
+await sh.git('add', { p: false });
 
 // git diff --cached
-await sh.exec('git', 'diff', { cached: true });
+await sh.git('diff', { cached: true });
 
 // git diff
-await sh.exec('git', 'diff', { cached: false });
+await sh.git('diff', { cached: false });
 
 // git push --dry-run --set-upstream
-await sh.exec('git', 'push', {
+await sh.git('push', {
   'dry-run': true,
   'set-upstream': true,
 });
@@ -135,7 +133,7 @@ await sh.exec('git', 'push', {
 // curl localhost:3000 \
 //   --header 'Content-Type: text/plain' \
 //   --header 'Accept: text/html'
-await sh.exec('curl', 'localhost:3000', {
+await sh.curl('localhost:3000', {
   header: [
     'Content-Type: text/plain',
     'Accept: text/html',
@@ -197,7 +195,7 @@ Example:
 // Output:
 // 0: Hello
 // 1: World
-await sh.exec('echo', `Hello\nWorld`).map(
+await sh.echo(`Hello\nWorld`).map(
   (ln, i) => `${i}: ${ln}`
 );
 ```
@@ -229,7 +227,7 @@ Example:
 // Output:
 // 0: Hello
 // 1: World
-await sh.exec('echo', `Hello\nWorld`).forEach(
+await sh.echo(`Hello\nWorld`).forEach(
   (ln, i) => console.log(`${i}: ${ln}`)
 );
 ```
@@ -256,9 +254,7 @@ Example:
 
 ```js
 // echo "Hello, world." >> example
-await sh
-  .exec('echo', `Hello, world.`)
-  .appendTo('example');
+await sh.exec('echo', `Hello, world.`).appendTo('example');
 ```
 
 # #writeTo(path)
