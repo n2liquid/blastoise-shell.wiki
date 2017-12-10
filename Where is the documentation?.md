@@ -63,6 +63,17 @@ Example:
 await sh.noThrow.echo('hello').throw.missingCommand();
 ```
 
+# #someCommandName(...args)
+
+Syntatic sugar for `#exec(someCommandName, ...args)`.
+
+Example:
+
+```js
+let { echo } = sh;
+await echo(`Hello, world.`).sed('s/Hello/Hi/');
+```
+
 # #exec(cmd, ...args)
 
 _Note: Throws an error if this shell instance's subprocess
@@ -254,7 +265,7 @@ Example:
 
 ```js
 // echo "Hello, world." >> example
-await sh.exec('echo', `Hello, world.`).appendTo('example');
+await sh.echo(`Hello, world.`).appendTo('example');
 ```
 
 # #writeTo(path)
@@ -279,7 +290,7 @@ Example:
 
 ```js
 // echo "Hello, world." > example
-await sh.exec('echo', `Hello, world.`).writeTo('example');
+await sh.echo(`Hello, world.`).writeTo('example');
 ```
 
 # #toString()
@@ -302,7 +313,7 @@ Example:
 ```js
 // Output:
 // Hello, world.
-let hi = await sh.exec('echo', `Hello, world.`).toString();
+let hi = await sh.echo(`Hello, world.`).toString();
 console.log(hi);
 ```
 
@@ -326,7 +337,7 @@ Example:
 ```js
 // Output:
 // [ 'Hello', 'World' ]
-let lns = await sh.exec('echo', `Hello\nWorld`).lines;
+let lns = await sh.echo(`Hello\nWorld`).lines;
 console.log(lns);
 ```
 
@@ -377,7 +388,7 @@ Example:
 ```js
 // echo "Hello, world."
 // (await calls #then).
-await sh.exec('echo', `Hello, world.`);
+await sh.echo(`Hello, world.`);
 ```
 
 # #catch(callback)
@@ -398,15 +409,4 @@ Example:
 sh.exec('randomly-crashing-command')
   .then(() => console.log(`OK!`))
   .catch(console.error);
-```
-
-# #someCommandName(...args)
-
-Syntatic sugar for `#exec(someCommandName, ...args)`.
-
-Example:
-
-```js
-let { echo } = sh;
-await echo(`Hello, world.`).sed('s/Hello/Hi/');
 ```
