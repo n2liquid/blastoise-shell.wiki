@@ -11,7 +11,7 @@ documentation says "return," it means the returned promise
 is resolved to a value. Where it says "throw," it means the
 returned promise is rejected with an error.
 
-# BlastoiseShell::noThrow
+# #noThrow
 
 Returns a new instance of `BlastoiseShell`, piping from this
 instance.
@@ -29,7 +29,7 @@ termination signal name (e.g. `SIGTERM`).
 
 `throw` behavior is enabled by default on the root shell.
 
-# BlastoiseShell::throw
+# #throw
 
 Returns a new instance of `BlastoiseShell`, piping from this
 instance.
@@ -49,7 +49,7 @@ shells that have `throw` behavior disabled (usually due
 to piping from another shell with `throw` behavior
 disabled).
 
-# BlastoiseShell::exec(cmd, ...args)
+# #exec(cmd, ...args)
 
 _Note: Throws an error if this shell instance's subprocess
 is already started, regardless of `throw` behavior._
@@ -90,7 +90,7 @@ The subprocess is NOT immediately started. They are lazily
 started only when `BlastoiseShell::then` or
 `BlastoiseShell::catch` is called.
 
-# BlastoiseShell::map(fn)
+# #map(fn)
 
 _Note: Throws an error if this shell instance's subprocess
 is already started, regardless of `throw` behavior._
@@ -103,7 +103,7 @@ Returns a new `BlastoiseShell` whose standard output
 contains the mapped lines. Lines mapped to `null` or 
 undefined` are omitted.
 
-# BlastoiseShell::forEach(fn)
+# #forEach(fn)
 
 _Note: Throws an error if this shell instance's subprocess
 is already started, regardless of `throw` behavior._
@@ -123,7 +123,7 @@ May also fail in case of errors in piped from shells.
 If `throw` behavior is enabled, errors are thrown.
 Otherwise, error codes are returned.
 
-# BlastoiseShell::appendTo(path)
+# #appendTo(path)
 
 _Note: Throws an error if this shell instance's subprocess
 is already started, regardless of `throw` behavior._
@@ -141,7 +141,7 @@ May also fail in case of errors in piped from shells.
 If `throw` behavior is enabled, errors are thrown.
 Otherwise, error codes are returned.
 
-# BlastoiseShell::writeTo(path)
+# #writeTo(path)
 
 _Note: Throws an error if this shell instance's subprocess
 is already started, regardless of `throw` behavior._
@@ -159,7 +159,7 @@ May also fail in case of errors in piped from shells.
 If `throw` behavior is enabled, errors are thrown.
 Otherwise, error codes are returned.
 
-# BlastoiseShell::toString()
+# #toString()
 
 _Note: Throws an error if this shell instance's subprocess
 is already started, regardless of `throw` behavior._
@@ -174,7 +174,7 @@ May also fail in case of errors in piped from shells.
 If `throw` behavior is enabled, errors are thrown.
 Otherwise, error codes are returned.
 
-# BlastoiseShell::lines
+# #lines
 
 _Note: Throws an error if this shell instance's subprocess
 is already started, regardless of `throw` behavior._
@@ -189,17 +189,17 @@ May also fail in case of errors in piped from shells.
 If `throw` behavior is enabled, errors are thrown.
 Otherwise, error codes are returned.
 
-# BlastoiseShell::err
+# #err
 
 Returns a new `BlastoiseShell`, piping from this instance's
 standard error stream.
 
-# BlastoiseShell::withErr
+# #withErr
 
 Returns a new `BlastoiseShell`, piping from this instance's
 standard output and standard error streams.
 
-# BlastoiseShell::then(successCallback, errorCallback)
+# #then(successCallback, errorCallback)
 
 Starts all piped subprocesses and calls `successCallback`
 with this instance's subprocess' exit code.
@@ -213,7 +213,7 @@ If `throw` behavior is enabled, errors are passed to
 `errorCallback`.  Otherwise, non-zero exit codes and error
 codes are passed to `successCallback`.
 
-# BlastoiseShell::catch(callback)
+# #catch(callback)
 
 Starts all piped subprocesses and calls `callback` in case
 of errors: non-zero exit codes, error codes, or termination
