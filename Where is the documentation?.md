@@ -29,6 +29,12 @@ termination signal name (e.g. `SIGTERM`).
 
 `throw` behavior is enabled by default on the root shell.
 
+Example:
+
+```js
+await sh.noThrow.missingCommand(); // Returns "ENOENT".
+```
+
 # #throw
 
 Returns a new instance of `BlastoiseShell`, piping from this
@@ -47,6 +53,14 @@ error.
 It only makes sense to call `#throw` on shells that have
 `throw` behavior disabled (usually due to piping from
 another shell with `throw` behavior disabled).
+
+Example:
+
+```js
+// Returns "ENOENT" due to missing command after throw
+// property.
+await sh.noThrow.echo('hello').throw.missingCommand();
+```
 
 # #exec(cmd, ...args)
 
@@ -87,6 +101,44 @@ argument.
 
 The subprocess is NOT immediately started. They are lazily
 started only when `#then` or `#catch` is called.
+
+Examples:
+
+```js
+// echo "Hello, world."
+await sh.echo(`Hello, world.`);
+
+// rm -rf example
+await sh.rm('-rf', 'example');
+
+// git add -p
+await sh.git('add', { p: true });
+
+// git add
+await sh.git('add', { p: false });
+
+// git diff --cached
+await sh.git('diff', { cached: true });
+
+// git diff
+await sh.git('diff', { cached: false });
+
+// git push --dry-run --set-upstream
+await sh.git('push', {
+  'dry-run': true,
+  'set-upstream': true,
+});
+
+// curl localhost:3000 \
+//   --header 'Content-Type: text/plain' \
+//   --header 'Accept: text/html'
+await sh.curl('localhost:3000', {
+  header: [
+    'Content-Type: text/plain',
+    'Accept: text/html',
+  ],
+});
+```
 
 # #pipeTo(dest, ...args)
 
@@ -129,11 +181,23 @@ equivalent to `#pipeToShell(dest, ...args)`.
 
 Pipes each line of this shell instance's subprocess'
 standard output to a function `fn`. The function is invoked
-once for each line.
+once for each line, together with the corresponding line
+index.
 
 Returns a new `BlastoiseShell` whose standard output
 contains the mapped lines. Lines mapped to `null` or 
 undefined` are omitted.
+
+Example:
+
+```js
+// Output:
+// 0: Hello
+// 1: World
+await sh.echo(`Hello\nWorld`).map(
+  (ln, i) => `${i}: ${ln}`
+);
+```
 
 # #forEach(fn)
 
@@ -142,7 +206,8 @@ is already started, regardless of `throw` behavior._
 
 Pipes each line of this shell instance's subprocess'
 standard output to a function `fn`. The function is invoked
-once for each line.
+once for each line together with the corresponding line
+index.
 
 Returns when all lines have been processed by `fn`. Lines
 are considered processed once all `fn` invocations are
@@ -154,6 +219,17 @@ May also fail in case of errors in piped from shells.
 
 If `throw` behavior is enabled, errors are thrown.
 Otherwise, error codes are returned.
+
+Example:
+
+```js
+// Output:
+// 0: Hello
+// 1: World
+await sh.echo(`Hello\nWorld`).forEach(
+  (ln, i) => console.log(`${i}: ${ln}`)
+);
+```
 
 # #appendTo(path)
 
@@ -173,6 +249,13 @@ May also fail in case of errors in piped from shells.
 If `throw` behavior is enabled, errors are thrown.
 Otherwise, error codes are returned.
 
+Example:
+
+```js
+// echo "Hello, world." >> example
+await sh.exec('echo', `Hello, world.`).appendTo('example');
+```
+
 # #writeTo(path)
 
 _Note: Throws an error if this shell instance's subprocess
@@ -191,6 +274,13 @@ May also fail in case of errors in piped from shells.
 If `throw` behavior is enabled, errors are thrown.
 Otherwise, error codes are returned.
 
+Example:
+
+```js
+// echo "Hello, world." > example
+await sh.exec('echo', `Hello, world.`).writeTo('example');
+```
+
 # #toString()
 
 _Note: Throws an error if this shell instance's subprocess
@@ -205,6 +295,15 @@ May also fail in case of errors in piped from shells.
 
 If `throw` behavior is enabled, errors are thrown.
 Otherwise, error codes are returned.
+
+Example:
+
+```js
+// Output:
+// Hello, world.
+let hi = await sh.exec('echo', `Hello, world.`).toString();
+console.log(hi);
+```
 
 # #lines
 
@@ -221,15 +320,42 @@ May also fail in case of errors in piped from shells.
 If `throw` behavior is enabled, errors are thrown.
 Otherwise, error codes are returned.
 
+Example:
+
+```js
+// Output:
+// [ 'Hello', 'World' ]
+let lns = await sh.exec('echo', `Hello\nWorld`).lines;
+console.log(lns);
+```
+
 # #err
 
 Returns a new `BlastoiseShell`, piping from this instance's
 standard error stream.
 
+Examples:
+
+```js
+// some-command 2> errors
+await sh.exec('some-command').err.writeTo('errors');
+
+// Pipe some-command's stderr ONLY to another-command
+// (really hard to do with Bash).
+await sh.exec('some-command').err.exec('another-command');
+```
+
 # #withErr
 
 Returns a new `BlastoiseShell`, piping from this instance's
 standard output and standard error streams.
+
+Example:
+
+```js
+// some-command 2>&1 > logs
+await sh.exec('some-command').withErr.writeTo('logs');
+```
 
 # #then(successCallback, errorCallback)
 
@@ -245,6 +371,14 @@ If `throw` behavior is enabled, errors are passed to
 `errorCallback`.  Otherwise, non-zero exit codes and error
 codes are passed to `successCallback`.
 
+Example:
+
+```js
+// echo "Hello, world."
+// (await calls #then).
+await sh.exec('echo', `Hello, world.`);
+```
+
 # #catch(callback)
 
 Starts all piped subprocesses and calls `callback` in case
@@ -257,6 +391,21 @@ shells.
 If `throw` behavior is disabled, this function never
 returns.
 
+Example:
+
+```js
+sh.exec('randomly-crashing-command')
+  .then(() => console.log(`OK!`))
+  .catch(console.error);
+```
+
 # #someCommandName(...args)
 
 Syntatic sugar for `#exec(someCommandName, ...args)`.
+
+Example:
+
+```js
+let { echo } = sh;
+await echo(`Hello, world.`).sed('s/Hello/Hi/');
+```
