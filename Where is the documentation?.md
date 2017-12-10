@@ -177,17 +177,7 @@ is already started, regardless of `throw` behavior. Also
 throws an error if `shell`'s subprocess is already started._
 
 Pipes this shell instance's subprocess' standard output to
-`dest`, where `dest` is a string, a function, or another
-`BlastoiseShell`.
-
-If `dest` is a string, this function is equivalent to
-`#exec(dest, ...args)`.
-
-If `dest` is a function, this function calls
-`dest(this, ...args)`, returning its return value.
-
-If `dest` is a `BlastoiseShell`, this function is
-equivalent to `#pipeToShell(dest, ...args)`.
+another `BlastoiseShell`.
 
 # #map(fn)
 
